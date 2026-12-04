@@ -25,7 +25,7 @@ jobs:
     if: ${{ github.event.inputs.version != '' }}
     steps:
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v1
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_S3_NIGHTLY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_S3_NIGHTLY_KEY }}
@@ -36,12 +36,12 @@ jobs:
           aws s3 sync s3://${AWS_S3_NIGHTLY_BUCKET}/ . --exclude "*" --include "vtally-${{ github.event.inputs.version }}/*"
           ALL_OBJECTS=$(find . -type f -name "vtally-*")
 
-          # outputting multiline string
-          # see https://trstringer.com/github-actions-multiline-strings/
-          ALL_OBJECTS="${ALL_OBJECTS//'%'/'%25'}"
-          ALL_OBJECTS="${ALL_OBJECTS//$'\n'/'%0A'}"
-          ALL_OBJECTS="${ALL_OBJECTS//$'\r'/'%0D'}"
-          echo "::set-output name=files::$ALL_OBJECTS"
+          # multiline output, see https://docs.github.com/en/actions/using-workflows/workflow-commands-for-github-actions#multiline-strings
+          {
+            echo "files<<EOF_FILES"
+            echo "$ALL_OBJECTS"
+            echo "EOF_FILES"
+          } >> "$GITHUB_OUTPUT"
       - uses: meeDamian/github-release@2.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

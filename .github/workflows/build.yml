@@ -37,7 +37,7 @@ jobs:
 
     steps:
       - name: Checkout the source code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0 # don't shallow clone! We could not generate a nice build_name otherwise
       - name: Generate parameters
@@ -49,17 +49,18 @@ jobs:
             TAG="${GITHUB_REF:10}"
             BUILD_NAME="${GITHUB_REF:10}"
           fi
-          echo "::set-output name=tag::$TAG"
-          echo "::set-output name=build_name::$BUILD_NAME"
-          echo "::set-output name=author_name::${{ github.event.commits[0].author.name }}"
-          echo "::set-output name=author_email::${{ github.event.commits[0].author.email }}"
-          echo "::set-output name=committer_name::${{ github.event.commits[0].committer.name }}"
-          echo "::set-output name=committer_email::${{ github.event.commits[0].committer.email }}"
-          echo "::set-output name=is_head::${{ github.event.commits[0].id == github.event.head_commit.id }}"
-          echo "::set-output name=branch::"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "build_name=$BUILD_NAME" >> "$GITHUB_OUTPUT"
+          echo "author_name=${{ github.event.commits[0].author.name }}" >> "$GITHUB_OUTPUT"
+          echo "author_email=${{ github.event.commits[0].author.email }}" >> "$GITHUB_OUTPUT"
+          echo "committer_name=${{ github.event.commits[0].committer.name }}" >> "$GITHUB_OUTPUT"
+          echo "committer_email=${{ github.event.commits[0].committer.email }}" >> "$GITHUB_OUTPUT"
+          echo "is_head=${{ github.event.commits[0].id == github.event.head_commit.id }}" >> "$GITHUB_OUTPUT"
+          BRANCH=""
           if [[ "${GITHUB_REF}" == refs/heads/* ]]; then
-            echo "::set-output name=branch::${GITHUB_REF:11}"
+            BRANCH="${GITHUB_REF:11}"
           fi
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
         shell: bash # we use bash syntax, so this is VERY important
       - name: Output
         run: |
@@ -84,13 +85,13 @@ jobs:
         working-directory: ./frontend
     steps:
       - name: Checkout the source code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
       - name: Use node.js ${{ env.FRONTEND_NODEJS_VERSION }}
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ env.FRONTEND_NODEJS_VERSION }}
       - name: Cache Node.js modules
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: ~/.npm
           key: ${{ runner.OS }}-node-${{ hashFiles('**/package-lock.json') }}
@@ -112,15 +113,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout the source code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
       - run: sudo apt-get -y update
       - run: sudo apt-get install -y libasound2-dev
       - name: Use node.js ${{ env.FRONTEND_NODEJS_VERSION }}
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ env.FRONTEND_NODEJS_VERSION }}
       - name: Cache cargo
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
@@ -153,13 +154,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout the source code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
       - name: Install Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Cache PlatformIO
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: ~/.platformio
           key: ${{ runner.os }}-pio-native-${{ hashFiles('tally/platformio.ini') }}
@@ -189,13 +190,13 @@ jobs:
             pio_env: esp32dev
     steps:
       - name: Checkout the source code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
       - name: Install Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Cache PlatformIO
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: ~/.platformio
           key: ${{ runner.os }}-pio-${{ matrix.pio_env }}-${{ hashFiles('tally/platformio.ini') }}
@@ -216,7 +217,7 @@ jobs:
           cp data/tally-settings.ini.example out/
         working-directory: ./tally
       - name: Archive
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: tally-${{ matrix.chip }}
           path: ./tally/out
@@ -236,9 +237,9 @@ jobs:
         working-directory: ./hub-rs
     steps:
       - name: Checkout the source code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
       - name: Cache cargo
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
@@ -281,15 +282,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout the source code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Use node.js ${{ env.FRONTEND_NODEJS_VERSION }}
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ env.FRONTEND_NODEJS_VERSION }}
       - name: Cache cargo
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
@@ -307,7 +308,7 @@ jobs:
           ./package.sh --version "${BUILD_NAME#v}"
         working-directory: ./hub-rs
       - name: Archive
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: hub-rs-${{ matrix.name }}
           path: |
@@ -327,9 +328,9 @@ jobs:
     runs-on: ubuntu-20.04 
     steps:
       - name: Checkout the source code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
       - name: Cache pip
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           # This path is specific to Ubuntu
           path: ~/.cache/pip
@@ -358,14 +359,14 @@ jobs:
           mkdocs build
         working-directory: ./documentation
       - name: Archive HTML
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: documentation-html
           path: ./documentation/site
           if-no-files-found: error
           retention-days: 1
       - name: Archive markdown
-        uses: actions/upload-artifact@v2
+        uses: actions/upload-artifact@v4
         with:
           name: documentation-markdown
           path: ./documentation/docs
@@ -388,14 +389,14 @@ jobs:
       PAGES_REPO: wifi-tally/wifi-tally.github.io
     steps:
       - name: Checkout Pages
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
         with: 
           repository: ${{ env.PAGES_REPO }}
           ref: main
           token: ${{ secrets.PAGES_TOKEN }}
           path: .
           fetch-depth: 1
-      - uses: actions/download-artifact@v2
+      - uses: actions/download-artifact@v4
         with:
           name: documentation-html
           path: .
@@ -433,7 +434,7 @@ jobs:
       BUILD_NAME: ${{ needs.setup.outputs.build_name }}
     steps:
       - name: Get Tally
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v4
         with:
           name: tally-${{ matrix.chip }}
           path: ${{ github.workspace }}/${{ matrix.chip }}
@@ -443,7 +444,7 @@ jobs:
           zip -Jrq "${GITHUB_WORKSPACE}/vtally-${BUILD_NAME}-${{ matrix.chip }}.zip" *
         working-directory: ${{ github.workspace }}/${{ matrix.chip }}
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v1
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_S3_NIGHTLY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_S3_NIGHTLY_KEY }}
@@ -475,12 +476,12 @@ jobs:
       BUILD_NAME: ${{ needs.setup.outputs.build_name }}
     steps:
       - name: Get the hub
-        uses: actions/download-artifact@v2
+        uses: actions/download-artifact@v4
         with:
           name: hub-rs-${{ matrix.name }}
           path: ${{ github.workspace }}/hub
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v1
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_S3_NIGHTLY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_S3_NIGHTLY_KEY }}
