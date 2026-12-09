@@ -9,9 +9,9 @@ env:
   # Node.js used to build and test the frontend (react-scripts 5 needs at least 14; 16 has builds for arm64 Macs and Windows)
   FRONTEND_NODEJS_VERSION: 16
   PYTHON_VERSION: "3.11"
-  AWS_S3_NIGHTLY_BASEURI: https://wifi-tally-nightly.s3.eu-central-1.amazonaws.com
-  AWS_S3_NIGHTLY_BUCKET: wifi-tally-nightly
-  AWS_S3_NIGHTLY_REGION: eu-central-1
+  AWS_S3_NIGHTLY_BASEURI: ${{ vars.AWS_S3_NIGHTLY_BASEURI || 'https://wifi-tally-nightly.s3.eu-central-1.amazonaws.com' }}
+  AWS_S3_NIGHTLY_BUCKET: ${{ vars.AWS_S3_NIGHTLY_BUCKET || 'wifi-tally-nightly' }}
+  AWS_S3_NIGHTLY_REGION: ${{ vars.AWS_S3_NIGHTLY_REGION || 'eu-central-1' }}
   CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 defaults:

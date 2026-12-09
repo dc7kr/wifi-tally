@@ -10,9 +10,9 @@ on:
         default: ''
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  AWS_S3_NIGHTLY_BASEURI: https://wifi-tally-nightly.s3.eu-central-1.amazonaws.com
-  AWS_S3_NIGHTLY_BUCKET: wifi-tally-nightly
-  AWS_S3_NIGHTLY_REGION: eu-central-1
+  AWS_S3_NIGHTLY_BASEURI: ${{ vars.AWS_S3_NIGHTLY_BASEURI || 'https://wifi-tally-nightly.s3.eu-central-1.amazonaws.com' }}
+  AWS_S3_NIGHTLY_BUCKET: ${{ vars.AWS_S3_NIGHTLY_BUCKET || 'wifi-tally-nightly' }}
+  AWS_S3_NIGHTLY_REGION: ${{ vars.AWS_S3_NIGHTLY_REGION || 'eu-central-1' }}
 
 jobs:
   # ###
