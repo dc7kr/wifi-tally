@@ -135,7 +135,7 @@ jobs:
         working-directory: ./hub-rs
       - # this step also runs "npm ci" in the frontend and takes care of caching
         name: Cypress run
-        uses: cypress-io/github-action@v2
+        uses: cypress-io/github-action@v6
         with:
           build: npm run build
           start: ../hub-rs/target/release/vtally-hub --with-test --frontend-dir build
@@ -271,7 +271,7 @@ jobs:
             name: linux-x86_64
           - os: ubuntu-24.04-arm
             name: linux-arm64
-          - os: macos-13
+          - os: macos-15-intel
             name: macos-x86_64
           - os: macos-latest
             name: macos-arm64
@@ -323,22 +323,16 @@ jobs:
   # 
   # ###
   documentation:
-    # @TODO: also use ubuntu-latest once Github finished migration to 20.04
-    # all we want is a python that is NOT 2.7 - d'oh!
-    runs-on: ubuntu-20.04 
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout the source code
         uses: actions/checkout@v4
-      - name: Cache pip
-        uses: actions/cache@v4
+      - name: Install Python
+        uses: actions/setup-python@v5
         with:
-          # This path is specific to Ubuntu
-          path: ~/.cache/pip
-          # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-pip-${{ hashFiles('${{ github.workspace }}/documentation/requirements.txt') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-            ${{ runner.os }}-
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: documentation/requirements.txt
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -411,7 +405,7 @@ jobs:
             git commit -m "update for ${{ needs.setup.outputs.build_name }}" --date "$(date)"
           fi
       - name: Push Pages
-        uses: ad-m/github-push-action@master
+        uses: ad-m/github-push-action@v0.8.0
         with:
           repository: ${{ env.PAGES_REPO }}
           github_token: ${{ secrets.PAGES_TOKEN }}

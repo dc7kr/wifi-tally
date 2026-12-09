@@ -55,7 +55,7 @@ jobs:
           mv */* . || true
       - # this step also runs "npm ci" and takes care of caching
         name: Cypress run
-        uses: cypress-io/github-action@v2
+        uses: cypress-io/github-action@v6
         with:
           working-directory: ./frontend
           start: ../hub/vtally-hub --with-test
