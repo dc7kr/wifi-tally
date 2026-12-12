@@ -99,7 +99,7 @@ The ESP32 uses other pins than the NodeMCU ESP8266. Use the `GPIO` numbers print
 | operator light | `GPIO17` | `GPIO16` | `GPIO18` |
 | stage light | `GPIO21` | `GPIO19` | `GPIO22` |
 
-A WS2812 strip is connected to `GPIO4` (instead of `D4`). If your wiring requires other pins,
+A WS2812 strip is connected to `GPIO4` (instead of `D8`). If your wiring requires other pins,
 you can change them in `tally/src/Board.h` before building the firmware.
 
 ## Prepare the toolchain
