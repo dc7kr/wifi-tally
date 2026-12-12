@@ -11,6 +11,8 @@ namespace {
 
 const Settings *cfg = nullptr;
 Adafruit_NeoPixel *strip = nullptr;
+// the onboard LED is only used while there is no state from the hub to show
+bool problem = true;
 
 // ---- PWM abstraction (ESP8266 / ESP32 core 2.x / ESP32 core 3.x) ----
 const uint8_t pwmPins[6] = {PIN_OP_R, PIN_OP_G, PIN_OP_B, PIN_ST_R, PIN_ST_G, PIN_ST_B};
@@ -61,7 +63,7 @@ void showColor(uint8_t opR, uint8_t opG, uint8_t opB, uint8_t stR, uint8_t stG, 
     }
 
     if (PIN_ONBOARD >= 0) {
-        bool on = onboardLedOn(opR, opG, opB);
+        bool on = problem && onboardLedOn(opR, opG, opB);
         digitalWrite(PIN_ONBOARD, (on != ONBOARD_ACTIVE_LOW) ? HIGH : LOW);
     }
 }
@@ -89,6 +91,35 @@ void flashStep() {
 
 const bool B = true, D = false;
 
+void setStatic(uint8_t opR, uint8_t opG, uint8_t opB, uint8_t stR, uint8_t stG, uint8_t stB) {
+    flash.active = false;
+    showColor(opR, opG, opB, stR, stG, stB);
+}
+
+void setFlash(uint8_t opR, uint8_t opG, uint8_t opB, uint8_t stR, uint8_t stG, uint8_t stB,
+              const bool *pattern, uint8_t length, uint16_t stepDuration) {
+    if (length == 0 || length > 12 || stepDuration == 0) return;
+    uint8_t col[6] = {opR, opG, opB, stR, stG, stB};
+    // the same pattern is already running: restarting it would destroy the visual rhythm
+    if (flash.active && flash.length == length && flash.duration == stepDuration &&
+        memcmp(flash.col, col, 6) == 0 && memcmp(flash.pattern, pattern, length) == 0)
+        return;
+    memcpy(flash.col, col, 6);
+    memcpy(flash.pattern, pattern, length);
+    flash.length = length;
+    flash.duration = stepDuration;
+    flash.idx = 0;
+    flash.active = true;
+    flash.lastStep = millis();
+    flashStep();
+}
+
+/// blue patterns that signal a problem (or startup), mirrored on the onboard LED
+void showProblem(const bool *pattern, uint8_t length, uint16_t stepDuration) {
+    problem = true;
+    setFlash(0, 0, 255, 0, 0, 0, pattern, length, stepDuration);
+}
+
 }  // namespace
 
 namespace Leds {
@@ -114,45 +145,36 @@ void loop() {
 }
 
 void showStatic(uint8_t opR, uint8_t opG, uint8_t opB, uint8_t stR, uint8_t stG, uint8_t stB) {
-    flash.active = false;
-    showColor(opR, opG, opB, stR, stG, stB);
+    problem = false;
+    setStatic(opR, opG, opB, stR, stG, stB);
 }
 
 void showFlash(uint8_t opR, uint8_t opG, uint8_t opB, uint8_t stR, uint8_t stG, uint8_t stB,
                const bool *pattern, uint8_t length, uint16_t stepDuration) {
-    if (length == 0 || length > 12 || stepDuration == 0) return;
-    uint8_t col[6] = {opR, opG, opB, stR, stG, stB};
-    // the same pattern is already running: restarting it would destroy the visual rhythm
-    if (flash.active && flash.length == length && flash.duration == stepDuration &&
-        memcmp(flash.col, col, 6) == 0 && memcmp(flash.pattern, pattern, length) == 0)
-        return;
-    memcpy(flash.col, col, 6);
-    memcpy(flash.pattern, pattern, length);
-    flash.length = length;
-    flash.duration = stepDuration;
-    flash.idx = 0;
-    flash.active = true;
-    flash.lastStep = millis();
-    flashStep();
+    problem = false;
+    setFlash(opR, opG, opB, stR, stG, stB, pattern, length, stepDuration);
 }
 
-void initial() { showStatic(0, 0, 255, 0, 0, 0); }
+void initial() {
+    problem = true;
+    setStatic(0, 0, 255, 0, 0, 0);
+}
 
 void waitForWifiConnection() {
     static const bool p[] = {B, D};
-    showFlash(0, 0, 255, 0, 0, 0, p, 2, 500);
+    showProblem(p, 2, 500);
 }
 void waitForWifiIp() {
     static const bool p[] = {B, D, B, D};
-    showFlash(0, 0, 255, 0, 0, 0, p, 4, 250);
+    showProblem(p, 4, 250);
 }
 void waitForServerConnection() {
     static const bool p[] = {B, D, B, D, D, D};
-    showFlash(0, 0, 255, 0, 0, 0, p, 6, 150);
+    showProblem(p, 6, 150);
 }
 void invalidSettingsFile() {
     static const bool p[] = {B, D, B, D, B, D, D, D, D, D, D, D};
-    showFlash(0, 0, 255, 0, 0, 0, p, 12, 150);
+    showProblem(p, 12, 150);
 }
 
 }  // namespace Leds

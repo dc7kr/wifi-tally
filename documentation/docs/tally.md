@@ -14,6 +14,11 @@
 | `stage.type` | `grb+` | How the pins for the stage light are driven. Use `grb+` when a `high` state signalizes _off_ and `grb-` when a `low` state signalizes _off_. |
 | `stage.ws2812` | `0 grb` | Number of WS2812 like LEDs in a strip that serve as stage lights. Has to be a number between `0` and `10`, followed by the order of the colors (`grb` or `rgb`). The stage  lights come right after the operator lights in the strip. |
 
+## Onboard LED
+
+The LED on the board lights up or blinks while the Tally starts, has no connection to the WiFi or the hub,
+or has invalid settings. It is off as long as the Tally receives states from the hub.
+
 ## Using WS2812, NeoPixel, etc
 
 WS2812-compatible LED strips come with many names. Most common are `WS2812b` and `NeoPixel`. If you have
