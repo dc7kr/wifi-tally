@@ -1,7 +1,7 @@
 # vTally Light
 
 This is the firmware for the Tally Light. It is a [PlatformIO](https://platformio.org) project
-using the Arduino framework and runs on ESP8266 (NodeMCU) and ESP32.
+using the Arduino framework and runs on ESP8266 (NodeMCU v3) and ESP32.
 
 [Full documentation at wifi-tally.github.io](https://wifi-tally.github.io/)
 
@@ -10,8 +10,8 @@ using the Arduino framework and runs on ESP8266 (NodeMCU) and ESP32.
 ```sh
 cp data/tally-settings.ini.example data/tally-settings.ini   # then edit it
 
-pio run -e nodemcuv2 -t upload      # or: -e esp32dev
-pio run -e nodemcuv2 -t uploadfs    # uploads the settings file (LittleFS)
+pio run -e nodemcuv3 -t upload      # or: -e esp32dev
+pio run -e nodemcuv3 -t uploadfs    # uploads the settings file (LittleFS)
 pio device monitor
 ```
 

@@ -185,7 +185,7 @@ jobs:
       matrix:
         include:
           - chip: esp8266
-            pio_env: nodemcuv2
+            pio_env: nodemcuv3
           - chip: esp32
             pio_env: esp32dev
     steps:

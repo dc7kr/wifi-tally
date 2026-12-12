@@ -17,7 +17,7 @@ You need a few parts to build the WiFi Tally.
 
 ### an ESP8266 or ESP32 development board
 
-This guide uses a NodeMCU ESP8266 board, but an ESP32 development board works as well (see
+This guide uses a NodeMCU v3 ESP8266 board, but an ESP32 development board works as well (see
 [ESP32 pins](#using-an-esp32) below). It is a wifi chip on a development board that is typically used for IoT
 applications. As it is an Open Hardware project there are lots of different boards
 available. They mostly differ in price and form factor and are all fit for the project.
@@ -131,12 +131,12 @@ Copy `data/tally-settings.ini.example` to `data/tally-settings.ini` and edit it 
 
 ## Flash the firmware
 
-Run the following commands in the `tally` directory. Use `nodemcuv2` for an ESP8266 NodeMCU
+Run the following commands in the `tally` directory. Use `nodemcuv3` for an ESP8266 NodeMCU v3
 and `esp32dev` for an ESP32:
 
 ````bash
-pio run -e nodemcuv2 -t upload      # flashes the firmware
-pio run -e nodemcuv2 -t uploadfs    # uploads data/tally-settings.ini
+pio run -e nodemcuv3 -t upload      # flashes the firmware
+pio run -e nodemcuv3 -t uploadfs    # uploads data/tally-settings.ini
 ````
 
 To see what the Tally is doing, you can watch its log output:
