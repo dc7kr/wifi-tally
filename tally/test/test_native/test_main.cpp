@@ -126,6 +126,20 @@ void test_protocol_invalid() {
     TEST_ASSERT_FALSE(parseMessage("O000/000/00a S000/000/000", m));
 }
 
+void test_protocol_test_command() {
+    TallyMessage m;
+    TEST_ASSERT_TRUE(parseMessage("T O010/020/030 S040/050/060\n", m));
+    TEST_ASSERT_TRUE(m.isTest);
+    TEST_ASSERT_FALSE(m.hasPattern);
+    TEST_ASSERT_EQUAL(10, m.opR); TEST_ASSERT_EQUAL(30, m.opB);
+    TEST_ASSERT_EQUAL(40, m.stR); TEST_ASSERT_EQUAL(60, m.stB);
+    TEST_ASSERT_TRUE(parseMessage("O010/020/030 S040/050/060", m));
+    TEST_ASSERT_FALSE(m.isTest);
+    TEST_ASSERT_FALSE(parseMessage("T O010/020/030 S040/050/060 0xAA 300", m));
+    TEST_ASSERT_FALSE(parseMessage("T O256/000/000 S000/000/000", m));
+    TEST_ASSERT_FALSE(parseMessage("TO010/020/030 S040/050/060", m));
+}
+
 // ---- log buffer ----
 void test_log_order_and_empty() {
     LogBuffer b;
@@ -189,6 +203,7 @@ int main() {
     RUN_TEST(test_protocol_static);
     RUN_TEST(test_protocol_pattern);
     RUN_TEST(test_protocol_invalid);
+    RUN_TEST(test_protocol_test_command);
     RUN_TEST(test_log_order_and_empty);
     RUN_TEST(test_log_limit_keeps_newest);
     RUN_TEST(test_log_discards_low_severity_first);

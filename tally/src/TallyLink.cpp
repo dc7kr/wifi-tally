@@ -44,7 +44,8 @@ void handlePacket(const std::string &data) {
         Log::warning("invalid package: " + data);
         return;
     }
-    if (m.hasPattern) Leds::showFlash(m.opR, m.opG, m.opB, m.stR, m.stG, m.stB, m.pattern, 8, m.stepDuration);
+    if (m.isTest) Leds::showTest(m.opR, m.opG, m.opB, m.stR, m.stG, m.stB);
+    else if (m.hasPattern) Leds::showFlash(m.opR, m.opG, m.opB, m.stR, m.stG, m.stB, m.pattern, 8, m.stepDuration);
     else Leds::showStatic(m.opR, m.opG, m.opB, m.stR, m.stG, m.stB);
 }
 }  // namespace

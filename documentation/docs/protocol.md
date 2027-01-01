@@ -62,7 +62,7 @@ The firmware keeps at most 10 logs; when full, the oldest log with the lowest se
 ## Hub → Tally
 
 The Hub continuously tells each connected Tally which colors to show. A message is either a
-[static color](#static-color) or a [flashing color](#flashing-color).
+[static color](#static-color), a [flashing color](#flashing-color) or a [test command](#test-command).
 
 The Tally has two lights, which can be driven independently:
 
@@ -119,6 +119,24 @@ destroy the rhythm.
 Example: operator light blinking green, stage light off, 300 ms per step
 
     O000/255/000 S000/000/000 0xAA 300
+
+### Test command
+
+Puts the Tally into test mode, to check that its lights work.
+
+    T O<rrr>/<ggg>/<bbb> S<rrr>/<ggg>/<bbb>
+
+A `T` and a space, followed by a [static color](#static-color). The message is exactly **27 characters** long.
+
+The Tally flashes both lights between the given colors and *off* (not dimmed), 250 ms each. As with
+flashing colors, receiving the same message again must not restart the rhythm.
+
+The Hub sends this message in place of the state for as long as the test runs. There is no message to
+end the test: the next static or flashing color does.
+
+Example: operator light flashing red, stage light flashing blue
+
+    T O255/000/000 S000/000/255
 
 ### Invalid messages
 

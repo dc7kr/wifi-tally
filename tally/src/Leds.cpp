@@ -77,11 +77,14 @@ struct {
     uint8_t idx = 0;
     uint16_t duration = 0;
     uint32_t lastStep = 0;
+    bool darkOff = false;  // dark steps are off instead of dimmed
 } flash;
 
 void flashStep() {
     if (flash.pattern[flash.idx]) {
         showColor(flash.col[0], flash.col[1], flash.col[2], flash.col[3], flash.col[4], flash.col[5]);
+    } else if (flash.darkOff) {
+        showColor(0, 0, 0, 0, 0, 0);
     } else {
         showColor(dimmed(flash.col[0]), dimmed(flash.col[1]), dimmed(flash.col[2]),
                   dimmed(flash.col[3]), dimmed(flash.col[4]), dimmed(flash.col[5]));
@@ -97,17 +100,19 @@ void setStatic(uint8_t opR, uint8_t opG, uint8_t opB, uint8_t stR, uint8_t stG, 
 }
 
 void setFlash(uint8_t opR, uint8_t opG, uint8_t opB, uint8_t stR, uint8_t stG, uint8_t stB,
-              const bool *pattern, uint8_t length, uint16_t stepDuration) {
+              const bool *pattern, uint8_t length, uint16_t stepDuration, bool darkOff = false) {
     if (length == 0 || length > 12 || stepDuration == 0) return;
     uint8_t col[6] = {opR, opG, opB, stR, stG, stB};
     // the same pattern is already running: restarting it would destroy the visual rhythm
     if (flash.active && flash.length == length && flash.duration == stepDuration &&
+        flash.darkOff == darkOff &&
         memcmp(flash.col, col, 6) == 0 && memcmp(flash.pattern, pattern, length) == 0)
         return;
     memcpy(flash.col, col, 6);
     memcpy(flash.pattern, pattern, length);
     flash.length = length;
     flash.duration = stepDuration;
+    flash.darkOff = darkOff;
     flash.idx = 0;
     flash.active = true;
     flash.lastStep = millis();
@@ -153,6 +158,12 @@ void showFlash(uint8_t opR, uint8_t opG, uint8_t opB, uint8_t stR, uint8_t stG, 
                const bool *pattern, uint8_t length, uint16_t stepDuration) {
     problem = false;
     setFlash(opR, opG, opB, stR, stG, stB, pattern, length, stepDuration);
+}
+
+void showTest(uint8_t opR, uint8_t opG, uint8_t opB, uint8_t stR, uint8_t stG, uint8_t stB) {
+    static const bool p[] = {B, D};
+    problem = false;
+    setFlash(opR, opG, opB, stR, stG, stB, p, 2, 250, true);
 }
 
 void initial() {

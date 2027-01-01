@@ -1,6 +1,7 @@
 // Parser for the UDP messages sent by the hub, e.g.
 //   "O010/020/030 S040/050/060"             static color
 //   "O010/020/030 S040/050/060 0xAA 300"    flashing: 8 step pattern, step duration in ms
+//   "T O010/020/030 S040/050/060"           test mode: flash the lights in these colors
 #pragma once
 #include <stdint.h>
 #include <string>
@@ -13,6 +14,7 @@ struct TallyMessage {
     bool hasPattern = false;
     bool pattern[8] = {false};  // pattern[0] is the first step (MSB of the hex byte)
     uint16_t stepDuration = 0;  // ms
+    bool isTest = false;
 };
 
 bool parseMessage(const std::string &raw, TallyMessage &out);

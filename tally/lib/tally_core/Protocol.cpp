@@ -25,6 +25,13 @@ bool parseMessage(const std::string &raw, TallyMessage &m) {
     while (e > b && isspace((unsigned char)raw[e - 1])) e--;
     std::string d = raw.substr(b, e - b);
 
+    // a test command is a static color with a "T " in front
+    m.isTest = d.compare(0, 2, "T ") == 0;
+    if (m.isTest) {
+        d.erase(0, 2);
+        if (d.size() != 25) return false;
+    }
+
     size_t len = d.size();
     if (len != 25 && len != 34) return false;
     if (d[0] != 'O' || d[4] != '/' || d[8] != '/' || d.compare(12, 2, " S") != 0 || d[17] != '/' || d[21] != '/')
