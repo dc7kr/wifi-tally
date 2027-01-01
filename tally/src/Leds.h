@@ -5,6 +5,8 @@
 
 namespace Leds {
 void begin(const tally::Settings &settings);
+/// shows green and red on the stage and then the operator light. Blocks for about a second.
+void selfTest();
 /// call from loop(): advances flash patterns
 void loop();
 

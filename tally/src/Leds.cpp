@@ -140,6 +140,21 @@ void begin(const Settings &settings) {
     }
 }
 
+void selfTest() {
+    const uint16_t stepDuration = 300;
+    problem = true;
+    // stage green, stage red, operator green, operator red
+    setStatic(0, 0, 0, 0, 255, 0);
+    delay(stepDuration);
+    setStatic(0, 0, 0, 255, 0, 0);
+    delay(stepDuration);
+    setStatic(0, 255, 0, 0, 0, 0);
+    delay(stepDuration);
+    setStatic(255, 0, 0, 0, 0, 0);
+    delay(stepDuration);
+    setStatic(0, 0, 0, 0, 0, 0);
+}
+
 void loop() {
     if (!flash.active) return;
     uint32_t now = millis();

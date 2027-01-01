@@ -36,6 +36,7 @@ void setup() {
     bool fileFound = SettingsStore::load(settings, warnings);
 
     Leds::begin(settings);
+    Leds::selfTest();
 
     Log::info("booted because of " + resetReason());
     if (!fileFound) Log::warning("Configuration file /tally-settings.ini does not exist. Using defaults.");

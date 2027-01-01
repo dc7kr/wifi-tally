@@ -21,7 +21,14 @@ and press *Start test*. Both lights flash in these colors, regardless of what is
 brightness settings, until you press *Stop test*. The test keeps running if you only close the dialog.
 Tallies need a current firmware for this.
 
+## Lamp test
+
+Right after power up the Tally briefly shows green and red on the stage light, then green and red on
+the operator light, so you can see that they work.
+
 ## Onboard LED
+
+Problems are shown as [blue blink codes](troubleshooting.md) on the operator light and the onboard LED.
 
 The LED on the board lights up or blinks while the Tally starts, has no connection to the WiFi or the hub,
 or has invalid settings. It is off as long as the Tally receives states from the hub.

@@ -3,6 +3,12 @@
 The Troubleshooting Guide lists a few common symptoms and possible ways to resolve them.
 The hints are usually ordered from most likely to least likely.
 
+## Lamp test and error codes
+
+Right after power up the Tally briefly shows green and red on the stage light, then green and red on
+the operator light. Afterwards problems are signalled by blue blink codes, described below, on both the
+operator light and the onboard LED.
+
 ## After powering the Tally the LED strip stays dark
 
 If the LED strip started flashing blue before turning black, see [below](#the-led-strip-started-flashing-blue-for-a-while-but-then-turned-black).
