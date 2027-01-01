@@ -1,7 +1,8 @@
 //! The tiny text protocol between hub and tallies.
 //!
 //! Tally -> hub: `tally-ho "<name>"` and `log "<name>" <INFO|WARN|ERROR> "<message>"`.
-//! Hub -> tally: `O<r>/<g>/<b> S<r>/<g>/<b> [0x<pattern> <step ms>]`.
+//! Hub -> tally: `O<r>/<g>/<b> S<r>/<g>/<b> [0x<pattern> <step ms>]`, or in test
+//! mode `T O<r>/<g>/<b> S<r>/<g>/<b>`.
 
 use crate::domain::color::Color;
 use crate::domain::log::{Log, Severity};
@@ -56,6 +57,10 @@ pub fn create_state_command(
     previews: Channels,
     defaults: &DefaultTallyConfiguration,
 ) -> String {
+    // test colors are sent as requested: neither color scheme nor brightness apply
+    if let Some(test) = tally.test {
+        return format!("T {}", format_colors(test.operator, test.stage));
+    }
     let conf = &tally.configuration;
     let state = get_state(tally, programs, previews);
     let st_scheme = conf.stage_color.unwrap_or(defaults.stage_color).scheme();
@@ -111,14 +116,18 @@ pub fn create_state_command(
             .unwrap_or(defaults.stage_brightness()),
     );
 
-    let mut command = format!(
-        "O{:03}/{:03}/{:03} S{:03}/{:03}/{:03}",
-        op_color.r, op_color.g, op_color.b, st_color.r, st_color.g, st_color.b
-    );
+    let mut command = format_colors(op_color, st_color);
     if flash_pattern > 0 && step_duration > 0 {
         command.push_str(&format!(" 0x{flash_pattern:02X} {step_duration:03}"));
     }
     command
+}
+
+fn format_colors(operator: Color, stage: Color) -> String {
+    format!(
+        "O{:03}/{:03}/{:03} S{:03}/{:03}/{:03}",
+        operator.r, operator.g, operator.b, stage.r, stage.g, stage.b
+    )
 }
 
 #[derive(Debug, PartialEq)]
@@ -177,6 +186,7 @@ pub fn parse(msg: &str) -> Result<TallyCommand, InvalidCommand> {
 mod tests {
     use super::*;
     use crate::domain::color::ColorSchemeId;
+    use crate::domain::tally::TestColors;
 
     fn strs(v: &[&str]) -> Vec<String> {
         v.iter().map(|s| s.to_string()).collect()
@@ -236,6 +246,22 @@ mod tests {
             "O000/000/255 S000/000/000 0x80 250"
         );
         assert_eq!(cmd(&unpatched, None, None, &d), "O000/001/000 S000/000/000");
+    }
+
+    #[test]
+    fn test_mode_overrides_state_and_ignores_brightness() {
+        let mut d = DefaultTallyConfiguration::default();
+        d.set_operator_brightness(Some(50.0));
+        let mut t = patched();
+        t.highlight = true;
+        t.test = Some(TestColors {
+            operator: Color::new(200, 10, 0),
+            stage: Color::new(0, 0, 255),
+        });
+        assert_eq!(
+            cmd(&t, Some(&["channel"]), Some(&[]), &d),
+            "T O200/010/000 S000/000/255"
+        );
     }
 
     #[test]

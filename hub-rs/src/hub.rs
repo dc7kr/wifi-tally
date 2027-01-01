@@ -9,7 +9,7 @@ use crate::appconfig::AppConfig;
 use crate::command;
 use crate::domain::channel::Channel;
 use crate::domain::log::{Log, Severity};
-use crate::domain::tally::{ConnectionState, Tally, TallyKind, TallyType};
+use crate::domain::tally::{ConnectionState, Tally, TallyKind, TallyType, TestColors};
 use crate::domain::tally_config::{DefaultTallyConfiguration, TallyConfiguration};
 use crate::events::Event;
 use crate::mixer;
@@ -464,6 +464,18 @@ impl Hub {
         }
     }
 
+    /// Starts (or with `None` stops) the test mode of a UDP tally.
+    pub fn test(&self, name: &str, colors: Option<TestColors>) {
+        let mut g = self.lock();
+        match find(&g, name, TallyType::Udp) {
+            Some(i) => {
+                debug!("Tally \"{name}\" test mode: {colors:?}");
+                self.modify(&mut g, i, |t| t.test = colors);
+            }
+            None => warn!("Can not test unknown tally named \"{name}\""),
+        }
+    }
+
     /// Lets the tally flash for a moment so one can find it.
     pub fn highlight(self: &Arc<Self>, name: &str, ty: TallyType) {
         {
@@ -582,7 +594,13 @@ impl Hub {
                 continue;
             };
             if state != new_state {
-                self.modify(&mut g, idx, |t| set_udp_state(t, new_state));
+                self.modify(&mut g, idx, |t| {
+                    set_udp_state(t, new_state);
+                    // don't surprise anyone with a test when the tally comes back later
+                    if new_state == ConnectionState::Disconnected {
+                        t.test = None;
+                    }
+                });
                 self.add_log_to(&mut g, idx, Log::new(Severity::Status, message));
             }
         }

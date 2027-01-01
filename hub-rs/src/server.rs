@@ -5,7 +5,7 @@
 //! a socket.io room; whenever something changes, the new state is broadcast to
 //! the room.
 
-use crate::domain::tally::TallyType;
+use crate::domain::tally::{TallyType, TestColors};
 use crate::domain::tally_config::TallyConfiguration;
 use crate::events::Event;
 use crate::hub::Hub;
@@ -305,6 +305,20 @@ fn on_connection(hub: &Arc<Hub>, socket: SocketRef) {
         async move {
             if let Some((name, ty)) = arg_tally(&a) {
                 h.highlight(&name, ty);
+            }
+        }
+    });
+    let h = Arc::clone(hub);
+    socket.on("tally.test", move |Data(EventArgs(a)): Args| {
+        let h = Arc::clone(&h);
+        async move {
+            let Some(name) = arg_str(&a, 0) else { return };
+            match a.get(1) {
+                None | Some(Value::Null) => h.test(&name, None),
+                Some(v) => match TestColors::from_json(v) {
+                    Some(colors) => h.test(&name, Some(colors)),
+                    None => warn!("ignoring test of tally \"{name}\" with invalid colors: {v}"),
+                },
             }
         }
     });

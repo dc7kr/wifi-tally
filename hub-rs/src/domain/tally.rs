@@ -1,3 +1,4 @@
+use super::color::Color;
 use super::log::Log;
 use super::tally_config::TallyConfiguration;
 use serde_json::{json, Map, Value};
@@ -45,11 +46,40 @@ pub enum TallyKind {
     },
 }
 
+/// The colors a tally flashes while it is in test mode.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TestColors {
+    pub operator: Color,
+    pub stage: Color,
+}
+
+impl TestColors {
+    /// Reads `{"operator": {"r":0,"g":0,"b":0}, "stage": {...}}`.
+    pub fn from_json(v: &Value) -> Option<TestColors> {
+        let color = |key: &str| {
+            let c = v.get(key)?;
+            let ch = |k: &str| u8::try_from(c.get(k)?.as_u64()?).ok();
+            Some(Color::new(ch("r")?, ch("g")?, ch("b")?))
+        };
+        Some(TestColors {
+            operator: color("operator")?,
+            stage: color("stage")?,
+        })
+    }
+
+    fn to_json(self) -> Value {
+        let color = |c: Color| json!({"r": c.r, "g": c.g, "b": c.b});
+        json!({"operator": color(self.operator), "stage": color(self.stage)})
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Tally {
     pub name: String,
     pub channel_id: Option<String>,
     pub highlight: bool,
+    /// Set while in test mode. Not persisted.
+    pub test: Option<TestColors>,
     pub logs: Vec<Log>,
     pub configuration: TallyConfiguration,
     pub kind: TallyKind,
@@ -61,6 +91,7 @@ impl Tally {
             name: name.into(),
             channel_id,
             highlight: false,
+            test: None,
             logs: Vec::new(),
             configuration: TallyConfiguration::default(),
             kind: TallyKind::Udp {
@@ -164,6 +195,9 @@ impl Tally {
     /// What is sent to the browser.
     pub fn to_json(&self) -> Value {
         let mut m = self.base_json();
+        if let Some(test) = self.test {
+            m.insert("test".into(), test.to_json());
+        }
         match &self.kind {
             TallyKind::Udp {
                 address,
