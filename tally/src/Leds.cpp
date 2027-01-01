@@ -119,10 +119,11 @@ void setFlash(uint8_t opR, uint8_t opG, uint8_t opB, uint8_t stR, uint8_t stG, u
     flashStep();
 }
 
-/// blue patterns that signal a problem (or startup), mirrored on the onboard LED
+/// error codes: blue patterns that signal a problem (or startup) on the operator light and
+/// the onboard LED. Dark steps are off, not dimmed, so that the blinks can be counted.
 void showProblem(const bool *pattern, uint8_t length, uint16_t stepDuration) {
     problem = true;
-    setFlash(0, 0, 255, 0, 0, 0, pattern, length, stepDuration);
+    setFlash(0, 0, 255, 0, 0, 0, pattern, length, stepDuration, true);
 }
 
 }  // namespace

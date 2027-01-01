@@ -4,6 +4,7 @@
 * [BREAKING] On the ESP8266 the data line of WS2812 strips moved from `D4` to `D8`. Rewire existing Tallies.
 * [CHANGED] The onboard LED is only lit during startup and while there is a problem
 * [FEATURE] The Tally tests its stage and operator lights with green and red at power up
+* [CHANGED] Blue error codes on the operator light turn fully off between blinks instead of dimming
 * [BREAKING] The hub is rewritten in Rust (`hub-rs`). It is one executable without any runtime: Node.js is no longer needed to run vTally. The Node.js hub and the `vtally` npm package are removed; download the archive for your operating system instead (see the [Download page](https://wifi-tally.github.io/download.html)). Configuration file, web interface and the protocol with the Tallies did not change.
 * [BREAKING] The "Flash" page of the hub (and its `nodemcu-tool` dependency) is removed, as it could only program the NodeMCU Lua firmware. Use PlatformIO to flash the Tally.
 * [FEATURE] The protocol between Tally and Hub is documented.
