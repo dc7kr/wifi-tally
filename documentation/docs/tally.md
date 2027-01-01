@@ -14,6 +14,13 @@
 | `stage.type` | `grb+` | How the pins for the stage light are driven. Use `grb+` when a `high` state signalizes _off_ and `grb-` when a `low` state signalizes _off_. |
 | `stage.ws2812` | `0 grb` | Number of WS2812 like LEDs in a strip that serve as stage lights. Has to be a number between `0` and `10`, followed by the order of the colors (`grb` or `rgb`). The stage  lights come right after the operator lights in the strip. |
 
+## Testing the lights
+
+Choose *Test lights* in the menu of a connected Tally, pick a color for the operator and the stage light
+and press *Start test*. Both lights flash in these colors, regardless of what is on air and of the
+brightness settings, until you press *Stop test*. The test keeps running if you only close the dialog.
+Tallies need a current firmware for this.
+
 ## Onboard LED
 
 The LED on the board lights up or blinks while the Tally starts, has no connection to the WiFi or the hub,

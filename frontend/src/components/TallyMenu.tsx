@@ -10,6 +10,8 @@ import TuneIcon from '@material-ui/icons/Tune'
 import { socket } from '../hooks/useSocket'
 import { Link as RouterLink, LinkProps as RouterLinkProps } from 'react-router-dom'
 import TallySettings from './TallySettings';
+import TallyTest from './TallyTest';
+import WbIncandescentIcon from '@material-ui/icons/WbIncandescent'
 
 type TallyMenuProps = {
   tally: Tally
@@ -44,6 +46,7 @@ function MenuItemLink(props: MenuItemLinkProps) {
 function TallyMenu({ tally, className }: TallyMenuProps) {
   const [anchorEl, setAnchorEl] = useState(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [testOpen, setTestOpen] = useState(false)
   const allowHighlight = tally.isActive()
   const allowRemove = !tally.isConnected()
 
@@ -103,6 +106,15 @@ function TallyMenu({ tally, className }: TallyMenuProps) {
           <ListItemText>Highlight</ListItemText>
         </MenuItem>
       </div></Tooltip>
+      {tally.isUdpTally() && (
+        <MenuItem data-testid={`tally-${tally.name}-test`} disabled={!tally.isActive()} onClick={() => {handleClose(); setTestOpen(true)}}>
+          <ListItemIcon><WbIncandescentIcon fontSize="small" /></ListItemIcon>
+          <ListItemText>Test lights</ListItemText>
+        </MenuItem>
+      )}
+      {tally.isUdpTally() && (
+        <TallyTest tally={tally} open={testOpen} onClose={() => setTestOpen(false)} />
+      )}
       <Tooltip data-testid={`tally-${tally.name}-remove`} title={!allowRemove ? "Connected Tallies can not be removed" : ""}><div>
         <MenuItem disabled={!allowRemove} onClick={handleRemoveTally}>
           <ListItemIcon><DeleteIcon fontSize="small" /></ListItemIcon>

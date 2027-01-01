@@ -27,6 +27,7 @@ export interface UdpTallyObjectType extends TallyObjectType {
     address?: string
     port?: number
     state: ConnectionState
+    test?: TestColors
 }
 
 export interface WebTallyObjectType extends TallyObjectType {
@@ -34,6 +35,9 @@ export interface WebTallyObjectType extends TallyObjectType {
 }
 
 export type TallyType = "udp" | "web"
+
+export type RgbColor = { r: number, g: number, b: number }
+export type TestColors = { operator: RgbColor, stage: RgbColor }
 
 export abstract class Tally {
     name: string
@@ -137,6 +141,8 @@ export class UdpTally extends Tally {
     address?: string
     port?: number
     state: ConnectionState
+    /** set while the tally is in test mode */
+    test?: TestColors
     readonly type = "udp"
 
     constructor(name: string, channelId?: string, address?: string, port?: number, state: ConnectionState = ConnectionState.DISCONNECTED) {
@@ -175,6 +181,7 @@ export class UdpTally extends Tally {
             valueObject.port,
             valueObject.state
         )
+        tally.test = valueObject.test
         tally.configuration.fromJson(valueObject)
         return tally
     }

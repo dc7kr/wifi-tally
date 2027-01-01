@@ -5,7 +5,7 @@ import { RolandV8HDConfigurationSaveType } from "../mixer/rolandV8HD/RolandV8HDC
 import { RolandV60HDConfigurationSaveType } from "../mixer/rolandV60HD/RolandV60HDConfiguration";
 import { VmixConfigurationSaveType } from "../mixer/vmix/VmixConfiguration";
 import { ChannelList } from "./ChannelList";
-import { TallyObjectType, TallyType, WebTallyObjectType } from "../domain/Tally";
+import { TallyObjectType, TallyType, TestColors, WebTallyObjectType } from "../domain/Tally";
 import { ChannelSaveObject } from "../domain/Channel";
 import { LogObjectType } from "../domain/Log";
 import { TestConfigurationSaveType } from "../mixer/test/TestConfiguration";
@@ -54,6 +54,7 @@ export interface ClientSentEvents {
 
     'tally.patch': (tallyName: string, tallyType: TallyType, channelId: string|null) => void
     'tally.highlight': (tallyName: string, tallyType: TallyType) => void
+    'tally.test': (tallyName: string, colors: TestColors|null) => void
     'tally.remove': (tallyName: string, tallyType: TallyType) => void
     'tally.create': (tallyName: string, channelId?: string) => void
     'tally.settings': (tallyName: string, tallyType: TallyType, settings: TallyConfigurationObjectType) => void
